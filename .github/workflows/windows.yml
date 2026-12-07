@@ -1,0 +1,45 @@
+name: Windows build and tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - name: Run conversion checks
+        run: dotnet run --project tests/Merge.Checks/Merge.Checks.csproj -c Release
+      - name: Publish the Windows x64 executable
+        run: dotnet publish src/PhotoToPdf/PhotoToPdf.csproj -c Release -o publish
+      - name: Open the desktop application
+        shell: pwsh
+        run: |
+          $app = Start-Process -FilePath .\publish\PhotoToPDF.exe -PassThru
+          try {
+            $timer = [System.Diagnostics.Stopwatch]::StartNew()
+            do {
+              Start-Sleep -Milliseconds 250
+              $app.Refresh()
+              if ($app.HasExited) { throw "The application exited during startup." }
+            } until ($app.MainWindowTitle -eq 'Photo to PDF' -or $timer.Elapsed.TotalSeconds -ge 60)
+            if ($app.MainWindowTitle -ne 'Photo to PDF') { throw "The main window did not open." }
+          } finally {
+            if (-not $app.HasExited) {
+              $null = $app.CloseMainWindow()
+              if (-not $app.WaitForExit(5000)) { $app.Kill() }
+            }
+            $app.Dispose()
+          }
