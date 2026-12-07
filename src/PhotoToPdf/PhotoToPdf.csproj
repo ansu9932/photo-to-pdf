@@ -25,5 +25,6 @@
   <ItemGroup>
     <ProjectReference Include="../Merge.Core/Merge.Core.csproj" />
     <EmbeddedResource Include="Assets/*.ttf;Assets/PhotoToPDF.ico;Assets/Notices.txt" />
+    <EmbeddedResource Include="../../LICENSE" LogicalName="PhotoToPdf.Assets.ProjectLicense.txt" />
   </ItemGroup>
 </Project>

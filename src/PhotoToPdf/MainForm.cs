@@ -538,7 +538,8 @@ internal sealed class MainForm : Form
         box.RowStyles.Add(new(SizeType.Percent, 100));
         box.RowStyles.Add(new(SizeType.Absolute, 42));
         box.Controls.Add(LabelOf("Photo to PDF 1.0", heading, Ink), 0, 0);
-        using var reader = new StreamReader(Assets.Open("Notices.txt"));
+        using var projectLicense = new StreamReader(Assets.Open("ProjectLicense.txt"));
+        using var thirdParty = new StreamReader(Assets.Open("Notices.txt"));
         var tabs = new TabControl { Dock = DockStyle.Fill };
         var formats = new TabPage("File formats");
         var text = new TextBox { Multiline = true, ReadOnly = true, BorderStyle = BorderStyle.None,
@@ -548,7 +549,8 @@ internal sealed class MainForm : Form
         formats.Controls.Add(text);
         var notices = new TabPage("Licenses");
         notices.Controls.Add(new TextBox { Dock = DockStyle.Fill, BorderStyle = BorderStyle.None, Font = small,
-            Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Vertical, Text = reader.ReadToEnd().ReplaceLineEndings() });
+            Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Vertical,
+            Text = (projectLicense.ReadToEnd().TrimEnd() + "\n\n" + thirdParty.ReadToEnd()).ReplaceLineEndings() });
         tabs.TabPages.Add(formats);
         tabs.TabPages.Add(notices);
         box.Controls.Add(tabs, 0, 1);

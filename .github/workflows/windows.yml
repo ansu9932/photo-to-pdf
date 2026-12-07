@@ -43,3 +43,10 @@ jobs:
             }
             $app.Dispose()
           }
+      - name: Save the tested executable
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: PhotoToPDF-win-x64
+          path: publish/PhotoToPDF.exe
+          if-no-files-found: error
+          compression-level: 0
